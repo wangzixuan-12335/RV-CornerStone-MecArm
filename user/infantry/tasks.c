@@ -40,12 +40,12 @@ void Task_MecArm(void *Parameters) {
         switch (state) {
         case COMMUNICATION_BUILD:
                 // 获取Joint是否Online
-                Is_Joint0_online = Arm_Joint_0.Is_Online(&Arm_Joint_0);
+                //Is_Joint0_online = Arm_Joint_0.Is_Online(&Arm_Joint_0);
                 Is_Joint1_online = Arm_Joint_1.Is_Online(&Arm_Joint_1);
                 Is_Joint2_online = Arm_Joint_2.Is_Online(&Arm_Joint_2);
                 Is_Joint3_online = Arm_Joint_3.Is_Online(&Arm_Joint_3);
-                if (Is_Joint0_online && Is_Joint1_online && Is_Joint2_online && Is_Joint3_online) {
-                    for (uint8_t i = 0; i < MecArm.joint_count; i++) {
+                if (Is_Joint1_online && Is_Joint2_online && Is_Joint3_online) {
+                    for (uint8_t i = 1; i < MecArm.joint_count; i++) {
                         // 获取启动初始角度
                         communication_build_InitialAngle[i] = MecArm.joints[i]->Get_Angle(MecArm.joints[i]);
                         // 开启输出标志位
@@ -65,7 +65,7 @@ void Task_MecArm(void *Parameters) {
             if (MecArm_Calculate(&MecArm, polartheta, r, z, pitch, slow_move_TargetAngle,NULL,1000) == 0) {
                 break;
             }
-            for (uint8_t i = 0; i < MecArm.joint_count; i++) {
+            for (uint8_t i = 1; i < MecArm.joint_count; i++) {
                 // 获取每次缓慢移动的目标角度
                 slow_move_angle[i] = incrementTargetAngleByStep(
                     communication_build_InitialAngle[i], slow_move_TargetAngle[i], 
@@ -82,20 +82,13 @@ void Task_MecArm(void *Parameters) {
                 MecArm.joints[i]->Set_Target(MecArm.joints[i],&(MecArm.joints[i]->joint_command));
             }
             // 全部到达就去下一个阶段
-            if (slow_move_angle[0] == -1.0f && 
-                slow_move_angle[1] == -1.0f && 
+            if (slow_move_angle[1] == -1.0f && 
                 slow_move_angle[2] == -1.0f && 
                 slow_move_angle[3] == -1.0f) {
                     state = REMOTE_CONTROL;
             }
             break;
         case REMOTE_CONTROL:
-            if (remoteData.rx > 50) {
-                MecArm.target_point.polartheta -= 0.00087222222f;
-            } else if (remoteData.rx < -50) {
-                MecArm.target_point.polartheta += 0.00087222222f;
-            }
-
             if (remoteData.lx > 50) {
                 MecArm.target_point.r += 0.15f;
             } else if (remoteData.lx < -50) {
@@ -126,7 +119,7 @@ void Task_MecArm(void *Parameters) {
                 MecArm.target_point_last_success.pitch=pitch;
             }
             
-            for (uint8_t i = 0; i < MecArm.joint_count; i++){
+            for (uint8_t i = 1; i < MecArm.joint_count; i++){
                 JointCommand_RemoteControl_Generate(&MecArm,i);
                 MecArm.joints[i]->Set_Target(MecArm.joints[i],&(MecArm.joints[i]->joint_command));
             }

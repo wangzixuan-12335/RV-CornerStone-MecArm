@@ -50,7 +50,7 @@ void BSP_CAN_Init(void) {
     CAN_InitStructure.CAN_ABOM = DISABLE;
     CAN_InitStructure.CAN_AWUM = DISABLE;
 #ifdef STM32F427_437xx
-    CAN_InitStructure.CAN_BS1 = CAN_BS1_9tq;
+    CAN_InitStructure.CAN_BS1 = CAN_BS1_8tq;
     CAN_InitStructure.CAN_BS2 = CAN_BS2_5tq;
 #endif
 #ifdef STM32F40_41xxx
@@ -79,7 +79,7 @@ void BSP_CAN_Init(void) {
     CAN_InitStructure.CAN_ABOM = ENABLE;
     CAN_InitStructure.CAN_AWUM = DISABLE;
 #ifdef STM32F427_437xx
-    CAN_InitStructure.CAN_BS1 = CAN_BS1_9tq;
+    CAN_InitStructure.CAN_BS1 = CAN_BS1_8tq;
     CAN_InitStructure.CAN_BS2 = CAN_BS2_5tq;
 #endif
 #ifdef STM32F40_41xxx
@@ -706,7 +706,11 @@ void BSP_TIM2_Init(void) {
     TIM_TimeBaseInitTypeDef TIM_TimeBaseInitStructure; // TIM 频率
     RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);
     TIM_TimeBaseInitStructure.TIM_Period        = 20 - 1;
+#ifdef STM32F427_437xx
+    TIM_TimeBaseInitStructure.TIM_Prescaler     = 168 - 1; // 84 MHz timer clock, 25 kHz update
+#else
     TIM_TimeBaseInitStructure.TIM_Prescaler     = 180 - 1;
+#endif
     TIM_TimeBaseInitStructure.TIM_CounterMode   = TIM_CounterMode_Up;
     TIM_TimeBaseInitStructure.TIM_ClockDivision = TIM_CKD_DIV1;
     TIM_TimeBaseInit(TIM2, &TIM_TimeBaseInitStructure);
@@ -1114,7 +1118,7 @@ void BSP_Beep_Init(void) {
     GPIO_InitStructure.GPIO_PuPd  = GPIO_PuPd_UP;      //上拉
     GPIO_Init(GPIOH, &GPIO_InitStructure);             //初始化PH6
 
-    TIM_TimeBaseStructure.TIM_Prescaler     = 90 - 1;             //定时器分频
+    TIM_TimeBaseStructure.TIM_Prescaler     = 84 - 1;             //定时器分频
     TIM_TimeBaseStructure.TIM_CounterMode   = TIM_CounterMode_Up; //向上计数模式
     TIM_TimeBaseStructure.TIM_Period        = 1;                  //自动重装载值
     TIM_TimeBaseStructure.TIM_ClockDivision = TIM_CKD_DIV1;

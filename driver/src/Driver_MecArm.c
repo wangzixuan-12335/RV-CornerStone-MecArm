@@ -1,7 +1,7 @@
 #include "Driver_MecArm.h"
 #include "handle.h"
 
-float max(float a,float b){
+static float max(float a,float b){
     if(a>=b){
         return a;
     }else{
@@ -9,7 +9,7 @@ float max(float a,float b){
     }
 }
 
-float min(float a,float b){
+static float min(float a,float b){
     if(a<=b){
         return a;
     }else{
@@ -214,53 +214,6 @@ uint8_t MecArm_Calculate(Manipulator_Type *arm,
         return 0;
     }
     return 1;
-}
-
-
-
-//TODO: 机械臂控制未完成，废弃代码，计划清除
-void MecArm_Control(Manipulator_Type *arm){
-    //临时测试
-    for (uint8_t i = 0; i < 4; i++)
-    {
-        Joint_Command_t *joint_command=&(arm->joints[i]->joint_command);
-        if(i==3){
-            joint_command->kd=0;
-            joint_command->kp=0;
-            joint_command->tau_ff=0;
-            joint_command->vel_des=0;
-            joint_command->pos_des=arm->joint_target_angle[i];
-            joint_command->pos_pid=&Motor6020_MecArm_3_PosPID;
-            joint_command->speed_pid=&Motor6020_MecArm_3_SpeedPID;
-        }else if(i==0){
-            joint_command->kd=0;
-            joint_command->kp=0;
-            joint_command->tau_ff=0;
-            joint_command->vel_des=0;
-            joint_command->pos_des=arm->joint_target_angle[i];
-            joint_command->pos_pid=&Motor6020_MecArm_Group_0_PosPID;
-            joint_command->speed_pid=&Motor6020_MecArm_Group_0_SpeedPID;
-        }else if(i==1){
-			joint_command->kd=0.02f;
-            joint_command->tau_ff=arm->Get_Tau_ff(arm,i);
-            joint_command->vel_des=0;
-            joint_command->pos_pid=NULL;
-            joint_command->speed_pid=NULL;
-            joint_command->pos_des=arm->joint_target_angle[i];
-            joint_command->kp=0.2f;
-            joint_command->extra_integration_pid=&Unitree_MecArm_1_PID;
-        }else if(i==2){
-			joint_command->kd=0;
-            joint_command->tau_ff=arm->Get_Tau_ff(arm,i);
-            joint_command->vel_des=0;
-            joint_command->pos_pid=NULL;
-            joint_command->speed_pid=NULL;
-            joint_command->pos_des=arm->joint_target_angle[i];
-            joint_command->kp=0.2f;
-            joint_command->extra_integration_pid=&Unitree_MecArm_2_PID;
-        }
-        arm->joints[i]->Set_Target(arm->joints[i],joint_command);
-    }
 }
 
 /**

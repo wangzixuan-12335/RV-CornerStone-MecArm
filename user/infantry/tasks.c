@@ -138,11 +138,6 @@ void Task_MecArm(void *Parameters) {
             break;
         }
 
-
-
-        // MecArm_Calculate(&MecArm, polartheta, r, z, pitch, yaw);
-        // MecArm_Control(&MecArm);
-
         //=====================================Vofa debug发送=============================================
         vf_debug.data[0] = MecArm.joint_target_angle[1];
         vf_debug.data[1] = MecArm.joints[1]->Get_Angle(MecArm.joints[1]);
@@ -151,7 +146,7 @@ void Task_MecArm(void *Parameters) {
         Vofa_Debug_Send(3);
 
         //=======================================电机发送==================================================
-        Unitree_Circular_Send(&Unitree_Bridge);
+        Unitree_Bridge_Send(&Unitree_Bridge);
         Bridge_Send_Motor(&BridgeData, SafetyMode);
 
         vTaskDelayUntil(&xLastWakeTime, xFrequency);

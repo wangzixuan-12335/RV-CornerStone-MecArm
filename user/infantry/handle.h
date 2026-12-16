@@ -121,6 +121,8 @@ __HANDLE_EXT Unitree_Motor_Type  Unitree_MecArm_1;
 __HANDLE_EXT PID_Type            Unitree_MecArm_1_PID;
 __HANDLE_EXT Unitree_Motor_Type  Unitree_MecArm_2;
 __HANDLE_EXT PID_Type            Unitree_MecArm_2_PID;
+// __HANDLE_EXT Unitree_Motor_Type  Unitree_MecArm_test;
+// __HANDLE_EXT PID_Type            Unitree_MecArm_test_PID;
 __HANDLE_EXT Unitree_Bridge_Type Unitree_Bridge;
 
 __HANDLE_EXT Motor_Type Motor6020_MecArm_3;

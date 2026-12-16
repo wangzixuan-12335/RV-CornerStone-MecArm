@@ -142,8 +142,6 @@ float Get_Tau_ff(Manipulator_Type *self, uint8_t joint_index);
 uint8_t MecArm_Calculate(Manipulator_Type *arm,
     float polarTheta,float r,float z,float pitch, float* angle_res, float* speed_res, float control_frequency);
 
-void MecArm_Control(Manipulator_Type *arm);
-
 float incrementTargetAngleByStep(float initialAngle,float targetAngle,uint32_t *step,uint32_t limit);
 
 void JointCommand_SlowMove_Generate(Manipulator_Type *arm,uint8_t i);

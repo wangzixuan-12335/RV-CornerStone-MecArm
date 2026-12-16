@@ -7,18 +7,6 @@
 #include "task.h"
 #include "tasks.h"
 
-void PF0_3V3(){
-    RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_GPIOF,ENABLE);
-    GPIO_InitTypeDef GPIO_InitStructure;
-    GPIO_InitStructure.GPIO_Mode=GPIO_Mode_OUT;
-    GPIO_InitStructure.GPIO_OType=GPIO_OType_PP;
-    GPIO_InitStructure.GPIO_Pin=GPIO_Pin_0;
-    GPIO_InitStructure.GPIO_PuPd=GPIO_PuPd_UP;
-    GPIO_InitStructure.GPIO_Speed=GPIO_Speed_50MHz;
-
-    GPIO_Init(GPIOF,&GPIO_InitStructure);
-    GPIO_SetBits(GPIOF,GPIO_Pin_0);
-}
 
 int main(void) {
     /**
@@ -27,10 +15,8 @@ int main(void) {
      */
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_4);
 
-    //初始化
-    //拉起一个3.3v的供电脚
-    PF0_3V3();
-    Delay_Init(180);
+    //初始化Delay
+    Delay_Init(SystemCoreClock / 1000000U);
     //机械臂USART6
     BSP_USART6_Init(4000000,USART_IT_IDLE);
     //Vofa
@@ -56,8 +42,8 @@ int main(void) {
 
     //关节1,2
     //宇树电机0，1初始化
-    Unitree_Motor_Init(&Unitree_MecArm_1,0,0,6.33f,1,2.43976665f);
-    Unitree_Motor_Init(&Unitree_MecArm_2,0,1,6.33f,1,-2.58374381f);
+    Unitree_Motor_Init(&Unitree_MecArm_1,Unitree_8010,0,0,6.33f,1,2.44122076f);
+    Unitree_Motor_Init(&Unitree_MecArm_2,Unitree_8010,0,1,6.33f,1,-2.5492413f);
     //宇树电机桥初始化
     Unitree_Bridge_Init(&Unitree_Bridge,USART6,6);
     //宇树电机绑定宇树电机桥
@@ -65,6 +51,11 @@ int main(void) {
     PID_Init(&Unitree_MecArm_1_PID,0.0f,0.02f,0.0f,2.0f,2.0f);
     Unitree_Bridge_Bind(&Unitree_Bridge,&Unitree_MecArm_2);
     PID_Init(&Unitree_MecArm_2_PID,0.0f,0.02f,0.0f,2.5f,2.5f);
+
+    //测试
+    // Unitree_Motor_Init(&Unitree_MecArm_test,Unitree_6014,0,2,12.66f,1,0.0f);
+    // Unitree_Bridge_Bind(&Unitree_Bridge,&Unitree_MecArm_test);	
+    // PID_Init(&Unitree_MecArm_test_PID,0.0f,0.02f,0.0f,2.5f,2.5f);
 
     //6020关节3初始化
     Motor_Init(&Motor6020_MecArm_3,GM6020,1,MOTOR_TYPE_GM6020,2.444444f,1,0);

@@ -2,13 +2,14 @@
 #define __UNITREE_H
 
 #include "Driver_MecArm.h"
+#include "Driver_Gimbal.h"
 #include "FreeRTOS.h"
 
 #define UNITREE_MAX_MOTORS_PER_BUS  16
 #define UNITREE_BUFFER_SIZE         128
 #define UNITREE_TIMEOUT_TICKS  pdMS_TO_TICKS(2) // 超时阈值：2ms
 
-#pragma pack(1)
+#pragma pack(push, 1)
 
 /**
  * @brief 宇树8010电机下发控制数据包
@@ -88,7 +89,7 @@ typedef struct {           // 返回数据  共计26字节
     uint32_t CRC32;        // CRC32-MPEG2  注意不包含数据包头
 } Unitree_6014_RecvFrame_t;
 
-#pragma pack()
+#pragma pack(pop)
 
 typedef enum{
     Unitree_8010,
@@ -158,12 +159,19 @@ void Unitree_Bridge_Init(Unitree_Bridge_Type *bridge,
                          USART_TypeDef *usartx,uint32_t deviceID);
 void Unitree_Bridge_Bind(Unitree_Bridge_Type *bridge,Unitree_Motor_Type *motor);
 void Unitree_Receive(Unitree_Bridge_Type *bridge);
-void Unitree_Circular_Send(Unitree_Bridge_Type *bridge);
-void Unitree_Bridge_Send(Unitree_Bridge_Type *bridge);
+void Unitree_Circular_Send(Unitree_Bridge_Type *bridge,uint8_t safetymode);
+void Unitree_Bridge_Send(Unitree_Bridge_Type *bridge,uint8_t safetymode);
 uint8_t Unitree_Motor_Safety_Test(Unitree_Bridge_Type *bridge, uint8_t motor_id);
+
 void Unitree_Set_Target(Arm_Joint_Type *self, Joint_Command_t *joint_command);
 float Unitree_Get_Angle(Arm_Joint_Type *self);
 float Unitree_Get_Speed(Arm_Joint_Type *self);
 uint8_t Unitree_Is_Online(Arm_Joint_Type *self);
 void Unitree_Input_Enable(Arm_Joint_Type *self, uint8_t NewState);
+
+void Unitree_Set_Yaw_Target(Yaw_Type *self, Yaw_Command_t *yaw_command);
+float Unitree_Get_Yaw_Angle(Yaw_Type *self);
+float Unitree_Get_Yaw_Speed(Yaw_Type *self);
+uint8_t Unitree_Is_Yaw_Online(Yaw_Type *self);
+void Unitree_Input_Yaw_Enable(Yaw_Type *self, uint8_t NewState);
 #endif

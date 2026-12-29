@@ -6,7 +6,7 @@
 
 #define ARM_L1 280
 #define ARM_L2 360.25
-#define ARM_L3 97.5
+#define ARM_L3 154.50
 
 // 声明角度控制结构体，解决不同电机方法使用参数不一致的问题
 typedef struct {

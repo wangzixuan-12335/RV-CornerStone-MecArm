@@ -110,28 +110,35 @@ void MecArm_InitialPoint_Init(
 /**
  * @brief 获取指定关节的力矩前馈
  * @param Manipulator_Type *self Manipulator_Type句柄
- * @param joint_index 关节索引号（目前仅支持1，2）
+ * @param joint_index 关节索引号（目前仅支持0，1，2）
  * @return 关节的力矩前馈
  */
 float Get_Tau_ff(Manipulator_Type *self,uint8_t joint_index){
-    Arm_Joint_Type *joint1,*joint2;
-    float theta1,theta2;
+    Arm_Joint_Type *joint0,*joint1,*joint2;
+    float theta0,theta1,theta2;
     float tau_ff         =   0.0f;
     float tau_g          =   0.0f;
     float pid_i          =   0.0f;
 
+    joint0=self->joints[0];
     joint1=self->joints[1];
     joint2=self->joints[2];
 
+    theta0=joint0->Get_Angle(joint0);
     theta1=joint1->Get_Angle(joint1);
     theta2=joint2->Get_Angle(joint2);
     
     switch (joint_index)
     {
+    case 0:
+        pid_i=PID_Calculate(joint0->joint_command.extra_integration_pid, joint0->joint_command.pos_des, theta0);
+        tau_ff=pid_i;
+        return tau_ff;
+        break;
     case 1:
         //抵消静差的积分项
-        pid_i=PID_Calculate(joint1->joint_command.extra_integration_pid,joint1->joint_command.pos_des,theta1);
-        //偏导数推出来的重力补偿
+        pid_i=PID_Calculate(joint1->joint_command.extra_integration_pid, joint1->joint_command.pos_des, theta1);
+        //偏导数推出来的机械臂重力补偿
         tau_g=(-4.8678944f)*sin(theta1)+(-2.63721157f)*sin(theta1+theta2);
         //总前馈
         tau_ff=pid_i+tau_g;
@@ -139,8 +146,8 @@ float Get_Tau_ff(Manipulator_Type *self,uint8_t joint_index){
         break;
     case 2:
         //抵消静差的积分项
-        pid_i=PID_Calculate(joint2->joint_command.extra_integration_pid,joint2->joint_command.pos_des,theta2);
-        //偏导数推出来的重力补偿
+        pid_i=PID_Calculate(joint2->joint_command.extra_integration_pid, joint2->joint_command.pos_des, theta2);
+        //偏导数推出来的机械臂重力补偿
         tau_g=(-2.63721157f)*sin(theta1+theta2);
         //总前馈
         tau_ff=pid_i+tau_g;
@@ -247,35 +254,39 @@ void JointCommand_SlowMove_Generate(Manipulator_Type *arm,uint8_t i){
     {
     case 0:
         //底座6020电机组
-        joint_command->kd=0;
-        joint_command->kp=0;
+        joint_command->extra_integration_pid=&Unitree_MecArm_0_PID;
         joint_command->tau_ff=0;
-        joint_command->vel_des=0;
+        joint_command->kp=0.01f;
+        joint_command->kd=0;
         joint_command->pos_des=arm->joint_target_angle[i];
-        joint_command->pos_pid=&Motor6020_MecArm_Group_0_PosPID;
-        joint_command->speed_pid=&Motor6020_MecArm_Group_0_SpeedPID;
-        break;
-    case 1:
-        //肩关节8010电机
-        joint_command->kd=0.08f;
-        joint_command->tau_ff=arm->Get_Tau_ff(arm,i);
         joint_command->vel_des=0;
+
         joint_command->pos_pid=NULL;
         joint_command->speed_pid=NULL;
-        joint_command->pos_des=arm->joint_target_angle[i];
-        joint_command->kp=0.3f;
+        break;
+    case 1:
+        //肩关节6014电机
         joint_command->extra_integration_pid=&Unitree_MecArm_1_PID;
+        joint_command->tau_ff=arm->Get_Tau_ff(arm,i);
+        joint_command->kp=0.14f;
+        joint_command->kd=0.008f;
+        joint_command->pos_des=arm->joint_target_angle[i];
+        joint_command->vel_des=0;
+
+        joint_command->pos_pid=NULL;
+        joint_command->speed_pid=NULL;
         break;
     case 2:
         //肘关节8010电机
-        joint_command->kd=0.08f;
+        joint_command->extra_integration_pid=&Unitree_MecArm_2_PID;
         joint_command->tau_ff=arm->Get_Tau_ff(arm,i);
+        joint_command->kp=0.4f;
+        joint_command->kd=0.08f;
+        joint_command->pos_des=arm->joint_target_angle[i];
         joint_command->vel_des=0;
+
         joint_command->pos_pid=NULL;
         joint_command->speed_pid=NULL;
-        joint_command->pos_des=arm->joint_target_angle[i];
-        joint_command->kp=0.4f;
-        joint_command->extra_integration_pid=&Unitree_MecArm_2_PID;
         break;
     case 3:
         //pitch轴6020电机
@@ -302,42 +313,48 @@ void JointCommand_RemoteControl_Generate(Manipulator_Type *arm,uint8_t i){
     switch (i)
     {
     case 0:
-        //底座6020电机组
-        joint_command->kd=0;
-        joint_command->kp=0;
+        //底座6014电机
+        //前馈力矩为0，积分目前不起作用
+        joint_command->extra_integration_pid=&Unitree_MecArm_0_PID;
         joint_command->tau_ff=0;
-        joint_command->vel_des=arm->joint_target_speed[i];
+        joint_command->kp=0.01f;
+        joint_command->kd=0.01f;
         joint_command->pos_des=arm->joint_target_angle[i];
-        joint_command->pos_pid=&Motor6020_MecArm_Group_0_PosPID;
-        joint_command->speed_pid=&Motor6020_MecArm_Group_0_SpeedPID;
-        break;
-    case 1:
-        //肩关节8010电机
-        joint_command->kd=0.12f;
-        joint_command->tau_ff=arm->Get_Tau_ff(arm,i);
         joint_command->vel_des=arm->joint_target_speed[i];
+
         joint_command->pos_pid=NULL;
         joint_command->speed_pid=NULL;
-        joint_command->pos_des=arm->joint_target_angle[i];
-        joint_command->kp=1.3f;
+        break;
+    case 1:
+        //肩关节6014电机
         joint_command->extra_integration_pid=&Unitree_MecArm_1_PID;
+        joint_command->tau_ff=arm->Get_Tau_ff(arm,i);
+        joint_command->kp=0.28f;
+        joint_command->kd=0.05f;
+        joint_command->pos_des=arm->joint_target_angle[i];
+        joint_command->vel_des=arm->joint_target_speed[i];
+        
+        joint_command->pos_pid=NULL;
+        joint_command->speed_pid=NULL;
         break;
     case 2:
         //肘关节8010电机
-        joint_command->kd=0.1f;
+        joint_command->extra_integration_pid=&Unitree_MecArm_2_PID;
         joint_command->tau_ff=arm->Get_Tau_ff(arm,i);
+        joint_command->kp=1.45f;
+        joint_command->kd=0.1f;
+        joint_command->pos_des=arm->joint_target_angle[i];
         joint_command->vel_des=arm->joint_target_speed[i];
+
         joint_command->pos_pid=NULL;
         joint_command->speed_pid=NULL;
-        joint_command->pos_des=arm->joint_target_angle[i];
-        joint_command->kp=1.45f;
-        joint_command->extra_integration_pid=&Unitree_MecArm_2_PID;
         break;
     case 3:
         //pitch轴6020电机
         joint_command->kd=0;
         joint_command->kp=0;
         joint_command->tau_ff=0;
+
         joint_command->vel_des=arm->joint_target_speed[i];
         joint_command->pos_des=arm->joint_target_angle[i];
         joint_command->pos_pid=&Motor6020_MecArm_3_PosPID;

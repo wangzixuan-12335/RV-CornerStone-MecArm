@@ -1,7 +1,7 @@
 #ifndef __DRIVER_PROTOCOL_H
 #define __DRIVER_PROTOCOL_H
 
-#pragma pack(1)
+#pragma pack(push, 1)
 
 #include "stm32f4xx.h"
 
@@ -103,5 +103,7 @@ ProtocolInfo_Type *Protocol_Get_Info_Handle(uint16_t id);
 void               Protocol_Init(Node_Type *node, ProtocolData_Type *data);
 void               Protocol_Unpack(Node_Type *node, uint8_t byte);
 int16_t            Protocol_Pack(Node_Type *node, uint16_t id);
+
+#pragma pack(pop)
 
 #endif

@@ -58,9 +58,12 @@ void Bridge_Receive_CAN(Bridge_Type *bridge, uint8_t type) {
     // 安排数据
     if (IS_MOTOR) {
         Motor_Type *motor = MOTOR;
+        if(motor==NULL){
+            return;
+        }
         if(motor->type==MOTOR_TYPE_GM6020){
             Motor_Update(motor, CanRxData.Data, 3);
-        }else{
+        }else if(motor->type==MOTOR_TYPE_M3508){
             Motor_Update(motor, CanRxData.Data, 1);
         }
     }else if(deviceID <= 0x188 && deviceID >= 0x181){
@@ -120,7 +123,8 @@ void Bridge_Send_Motor(Bridge_Type *bridge, uint8_t safetyMode) {
         if (isNotEmpty && !safetyMode) {
             Can_Send(Canx[i], Can_Send_Id_LK, 0xA100, 0, (Current_LK&0xff << 8) | (Current_LK >> 8), 0);
         } else if (isNotEmpty && safetyMode) {
-            Can_Send(Canx[i], Can_Send_Id_LK, 0xA100, 0, 0, 0);
+            //没这个电机直接不发了，重装底盘带宽资源很紧张
+            //Can_Send(Canx[i], Can_Send_Id_LK, 0xA100, 0, 0, 0);
         }
     }
 }
@@ -166,7 +170,10 @@ uint8_t Bridge_Send_Protocol_Once(Node_Type *node, uint32_t commandID) {
 
     if (IS_CAN) {
         dataLength = Protocol_Pack(node, commandID);
-        Can_Send_Msg(type == CAN1_BRIDGE ? CAN1 : CAN2, CAN_DEVICE_ID, node->sendBuf, PROTOCOL_HEADER_CRC_CMDID_LEN + dataLength);
+        // 原来发送如果绑定到某个deviceId，所有发送协议仍然是根据全局宏CAN_DEVICE_ID决定
+        // Can_Send_Msg(type == CAN1_BRIDGE ? CAN1 : CAN2, CAN_DEVICE_ID, node->sendBuf, PROTOCOL_HEADER_CRC_CMDID_LEN + dataLength);
+        Can_Send_Msg(type == CAN1_BRIDGE ? CAN1 : CAN2, deviceID, node->sendBuf, PROTOCOL_HEADER_CRC_CMDID_LEN + dataLength);
+
     } else {
         // while (DMA_GetFlagStatus(dma->DMAx_Streamy, dma->DMA_FLAG_TCIFx) != SET) {
         //}

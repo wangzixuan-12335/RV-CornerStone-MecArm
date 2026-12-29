@@ -8,6 +8,7 @@
 
 #include "stm32f4xx.h"
 #include "Driver_PID.h"
+#include "Driver_Motor.h"
 
 typedef struct {
     // 转子转速
@@ -15,9 +16,19 @@ typedef struct {
     // 转矩
     float rotorTorgue[4];
 
-    float   vx;
-    float   vy;
-    float   vw;
+    // 舵轮角度
+    float steerAngle[4];
+
+    Motor_Type *SteerWheel[4];              //6020电机组
+    PID_Type   *SteeerWheel_PID_POS[4];     //6020位置PID组
+    PID_Type   *SteeerWheel_PID_SPD[4];     //6020速度PID组
+    
+    Motor_Type *MotionWheel[4];             //3508电机组
+    PID_Type   *MotionWheel_PID_SPD[4];     //3508速度PID组
+
+    float   vx;                             //(m/s)
+    float   vy;                             //(m/s)
+    float   vw;                             //(rad/s)
     float   realvx;
     float   realvy;
     float   realvw;
@@ -44,12 +55,12 @@ typedef struct {
 void Chassis_Init(ChassisData_Type *ChassisData);
 
 /**
- * @brief 更新麦轮转速
- * @param XSpeed 左右 m/s
- * @param YSpeed 前后 m/s
+ * @brief 更新期望速度
+ * @param XSpeed 前后 m/s
+ * @param YSpeed 左右 m/s
  * @param WSpeed 旋转 rad/s 逆时针为正
  * @note 电机位置：左上角0,逆时针依次增加
- * @note 转子的角速度(rad/s) = 电机减速比 * 轮子角速度
+ * @note 使用笛卡尔坐标系
  */
 void Chassis_Update(ChassisData_Type *ChassisData, float XSpeed, float YSpeed, float WSpeed);
 

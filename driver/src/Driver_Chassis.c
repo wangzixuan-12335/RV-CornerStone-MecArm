@@ -39,14 +39,46 @@ void Chassis_Fix(ChassisData_Type *cd, float angle) {
     cd->vy       = vy * cosYaw - vx * sinYaw;
     cd->vx       = vy * sinYaw + vx * cosYaw;
 }
-//此处运动学逆解已修改为全向轮地盘
+
+//此处运动学逆解已修改为舵轮地盘
 void Chassis_Calculate_Rotor_Speed(ChassisData_Type *cd) {
-    float coefficient = (CHASSIS_INVERSE_WHEEL_RADIUS * CHASSIS_MOTOR_REDUCTION_RATE);
-    cd->rotorSpeed[0] = coefficient * ((cd->vy - cd->vx)*0.707f + cd->vw * CHASSIS_RADIUS);
-    cd->rotorSpeed[1] = -coefficient * ((cd->vy + cd->vx)*0.707f + cd->vw * CHASSIS_RADIUS);
-    cd->rotorSpeed[2] = -coefficient * ((cd->vy - cd->vx)*0.707f + cd->vw * CHASSIS_RADIUS);
-    cd->rotorSpeed[3] = coefficient * ((cd->vy + cd->vx)*0.707f + cd->vw * CHASSIS_RADIUS);
+    float              w_x         = cd->vw * CHASSIS_W * 0.5f;
+    float              w_y         = cd->vw * CHASSIS_L * 0.5f;
+    static const float sign_w_x[4] = {-1, -1, 1, 1};
+    static const float sign_w_y[4] = {1, -1, -1, 1};
+    // 整个底盘停止，保持所有舵轮角度
+    if (fabsf(cd->vx) < 0.001f &&
+        fabsf(cd->vy) < 0.001f &&
+        fabsf(cd->vw) < 0.001f) {
+
+        for (uint8_t i = 0; i < 4; i++) {
+            cd->rotorSpeed[i] = 0.0f;
+        }
+        return;
+    }
+    for (uint8_t i = 0; i < 4; i++) {
+        float vi_x, vi_y;
+        float speed;
+        float angle;
+        float error;
+        vi_x  = (cd->vx) + (sign_w_x[i] * w_x);
+        vi_y  = (cd->vy) + (sign_w_y[i] * w_y);
+        speed = sqrtf(vi_x * vi_x + vi_y * vi_y) / WHEEL_RADIUS / (2 * PI) * 60.0f;
+        angle = atan2f(vi_y, vi_x) / PI * 180.0f;
+        error = remainderf(angle - (cd->SteerWheel[i]->angle), 360.0f);
+        if (error < -90.0f) {
+            error += 180.0f;
+            cd->rotorSpeed[i] = (-1) * speed;
+        } else if (error > 90.0f) {
+            error -= 180.0f;
+            cd->rotorSpeed[i] = (-1) * speed;
+        } else {
+            cd->rotorSpeed[i] = speed;
+        }
+        cd->steerAngle[i] = (cd->SteerWheel[i]->angle) + error;
+    }
 }
+
 //此处为运动学正结算
 void Chassis_Calculate_Real_Speed(ChassisData_Type *cd, float * motor_Speed) {
     float coefficient = (CHASSIS_INVERSE_WHEEL_RADIUS * CHASSIS_MOTOR_REDUCTION_RATE);

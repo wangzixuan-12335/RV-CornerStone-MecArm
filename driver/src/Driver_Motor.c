@@ -24,7 +24,7 @@ void Motor_Update(Motor_Type *motor, uint8_t data[8], uint8_t type) {
     float angle;
     switch (type)
     {
-    //TODO:3508没有适配direction,2006电机解析还没写
+    //TODO:2006电机解析还没写
     //DJI_3508
     case 1:
         position      = data[0] << 8 | data[1];
@@ -37,8 +37,9 @@ void Motor_Update(Motor_Type *motor, uint8_t data[8], uint8_t type) {
 
         // 更新转子信息
         motor->position      = position;
-        motor->speed         = speed;
-        motor->actualCurrent = (actualCurrent / 16384.0) * 20;
+        motor->speed         = speed * motor->direction / motor->reductionRate;
+        motor->actualCurrent = (actualCurrent / 16384.0) * 20 * motor->direction;
+        //TODO:这个扭矩计算好像有问题,先不动
         motor->torque        = MAX(24 * motor->actualCurrent, 0) / (speed * PI / 30.0 / motor->reductionRate + 2);
         motor->temperature   = temperature;
 
@@ -54,7 +55,7 @@ void Motor_Update(Motor_Type *motor, uint8_t data[8], uint8_t type) {
                 }
             }
             //计算得到连续角度值,范围正负无穷大
-            angle = (motor->position / 8192.0f * 360 + motor->round * 360) / motor->reductionRate;
+            angle = motor->direction * (motor->position / 8192.0f * 360 + motor->round * 360) / motor->reductionRate;
 
             // 更新连续角度初始位置
             if (motor->angleBiasInit == 0) {
@@ -135,14 +136,8 @@ void Motor_Update(Motor_Type *motor, uint8_t data[8], uint8_t type) {
         // 基于官方 I-T 曲线连续性的 GM6020 转矩计算
         float calc_current = motor->actualCurrent; // 已经带符号 (+/ -)
 
-        if (calc_current > 0.325f) { // 超过正向克服摩擦电流门槛 (0.241 / 0.741 ≈ 0.325A)
-            motor->torque = (0.741f * calc_current - 0.241f) * motor->reductionRate;
-        } else if (calc_current < -0.325f) { // 超过反向克服摩擦电流门槛
-            motor->torque = (0.741f * calc_current + 0.241f) * motor->reductionRate;
-        } else {
-            // 在静摩擦死区范围内，输出力矩归零（平滑过原点，不发生突变）
-            motor->torque = 0.0f;
-        }
+        motor->torque = (0.741f * calc_current - 0.241f * tanhf(0.741f * calc_current / 0.241f)) * motor->reductionRate;
+        
         motor->temperature   = temperature;
 
         //如果启用了连续角度计算

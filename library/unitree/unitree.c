@@ -659,12 +659,12 @@ void Unitree_Generate_SendFrame(void *ptr,Unitree_Motor_Type *motor){
  * @param motorId 电机ID
  * @return 是否发送成功
  */
-uint8_t Unitree_Motor_Send(Unitree_Bridge_Type *bridge,uint8_t motorId){
+uint8_t Unitree_Motor_Send(Unitree_Bridge_Type *bridge,uint8_t motorId,uint8_t safetymode){
     uint32_t deviceID=bridge->deviceID;
     Unitree_Motor_Type *motor=bridge->motors[motorId];
     uint8_t ret;
 
-    if(motor->inputEnabled==0){
+    if(motor->inputEnabled==0 || safetymode){
         //使用SafetyTest给所有motor标志置0
         Unitree_Motor_Safety_Test(bridge,motorId);
     }
@@ -713,7 +713,7 @@ uint8_t Unitree_Motor_Send(Unitree_Bridge_Type *bridge,uint8_t motorId){
  * @brief 电机桥循环发送(id需要连续)
  * @param *bridge Unitree电机桥指针
  */
-void Unitree_Circular_Send(Unitree_Bridge_Type *bridge){
+void Unitree_Circular_Send(Unitree_Bridge_Type *bridge,uint8_t safetymode){
     Unitree_Bus_Watchdog(bridge);
     if (bridge->IsBusy == 1) {
         return; // 总线正忙，等待当前电机完成收发，不推进索引
@@ -724,14 +724,14 @@ void Unitree_Circular_Send(Unitree_Bridge_Type *bridge){
         now_id=0;
     }
     Unitree_Motor_Watchdog(bridge,now_id);
-    Unitree_Motor_Send(bridge,now_id);
+    Unitree_Motor_Send(bridge,now_id,safetymode);
 }
 
 /**
  * @brief 电机一次性发送(id不需要连续)
  * @param *bridge Unitree电机桥指针
  */
-void Unitree_Bridge_Send(Unitree_Bridge_Type *bridge){
+void Unitree_Bridge_Send(Unitree_Bridge_Type *bridge,uint8_t safetymode){
     uint8_t id = 0;
     uint8_t motor_state;
     while (id < UNITREE_MAX_MOTORS_PER_BUS)
@@ -747,7 +747,7 @@ void Unitree_Bridge_Send(Unitree_Bridge_Type *bridge){
             continue; // 总线正忙，等待当前电机完成收发，不推进索引
         }
         Unitree_Motor_Watchdog(bridge,id);
-        motor_state = Unitree_Motor_Send(bridge,id);
+        motor_state = Unitree_Motor_Send(bridge,id,safetymode);
         if(motor_state==1){
             //发送成功
             id++;
@@ -787,6 +787,7 @@ uint8_t Unitree_Motor_Safety_Test(Unitree_Bridge_Type *bridge, uint8_t motor_id)
     return 1;
 }
 
+//===================================机械臂成员函数=========================================
 /**
  * @brief 宇树电机根据参数前往目标角度
  * @param *self 机械臂关节指针
@@ -844,5 +845,66 @@ uint8_t Unitree_Is_Online(Arm_Joint_Type *self){
  */
 void Unitree_Input_Enable(Arm_Joint_Type *self, uint8_t NewState){
     Unitree_Motor_Type* motor=(Unitree_Motor_Type*)(self->motor_handle);
+    motor->inputEnabled=NewState;
+}
+
+//==================================Yaw轴成员函数===================================
+/**
+ * @brief 宇树电机根据参数前往目标角度
+ * @param *self Yaw轴结构体指针
+ * @param *yaw_command 电机指令结构体 
+ * @return void
+ */
+void Unitree_Set_Yaw_Target(Yaw_Type *self, Yaw_Command_t *yaw_command){
+    Unitree_Motor_Type* motor=(Unitree_Motor_Type*)(self->motor);
+    motor->cmd.mode=1;
+    motor->cmd.target_angle=yaw_command->pos_des;
+    motor->cmd.target_speed=yaw_command->vel_des;
+    motor->cmd.target_torque=yaw_command->tau_ff;
+    motor->cmd.kp=yaw_command->kp;
+    motor->cmd.kd=yaw_command->kd;
+}
+
+/**
+ * @brief 宇树电机获取电机角度
+ * @param *self Yaw轴结构体指针
+ * @return float:返回电机当前角度(rad)
+ */
+float Unitree_Get_Yaw_Angle(Yaw_Type *self){
+    Unitree_Motor_Type* motor=(Unitree_Motor_Type*)(self->motor);
+    return (float)motor->state.angle;
+}
+
+/**
+ * @brief 宇树电机获取电机速度
+ * @param *self Yaw轴结构体指针
+ * @return float:返回电机当前速度(rad/s)
+ */
+float Unitree_Get_Yaw_Speed(Yaw_Type *self){
+    Unitree_Motor_Type* motor=(Unitree_Motor_Type*)(self->motor);
+    return (float)motor->state.speed;
+}
+
+/**
+ * @brief 宇树电机获取在线状态
+ * @param *self Yaw轴结构体指针
+ * @return uint8_t:返回电机在线状态(1:在线 或0:不在线)
+ */
+uint8_t Unitree_Is_Yaw_Online(Yaw_Type *self){
+    Unitree_Motor_Type* motor=(Unitree_Motor_Type*)(self->motor);
+    if(motor->state.online==1){
+        return 1;
+    }else{
+        return 0;
+    }
+}
+
+/**
+ * @brief 宇树电机打开/关闭输出
+ * @param *self Yaw轴结构体指针
+ * @param NewState 新标志位（0：关闭/1：开启）
+ */
+void Unitree_Input_Yaw_Enable(Yaw_Type *self, uint8_t NewState){
+    Unitree_Motor_Type* motor=(Unitree_Motor_Type*)(self->motor);
     motor->inputEnabled=NewState;
 }

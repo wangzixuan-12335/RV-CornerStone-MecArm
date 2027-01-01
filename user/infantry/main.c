@@ -118,8 +118,8 @@ int main(void) {
     //=====================================底盘初始化====================================
     // LF
     Motor_Init(&Motor_3508_LF,C6X0,1,MOTOR_TYPE_M3508,15.76f,0,1);
-    Motor_Init(&Motor_6020_LF,GM6020,1,MOTOR_TYPE_GM6020,1.0f,1,1);
-    Motor_Set_Angle_Bias(&Motor_6020_LF,0.0f);
+    Motor_Init(&Motor_6020_LF,GM6020,-1,MOTOR_TYPE_GM6020,1.0f,1,1);
+    Motor_Set_Angle_Bias(&Motor_6020_LF,-209.838867f);
     PID_Init(&PID_3508_LF_SPD, 35.0f, 0.08f, 0.0f, 4000.0f, 800.0f);
     PID_Init(&PID_6020_LF_POS, 2.0f, 0.0f, 0.0f, 60.0f, 0.0f);
     PID_Init(&PID_6020_LF_SPD, 55.0f, 0.12f, 0.0f, 4000.0f, 800.0f);
@@ -128,8 +128,8 @@ int main(void) {
 
     // LB
     Motor_Init(&Motor_3508_LB,C6X0,1,MOTOR_TYPE_M3508,15.76f,0,1);
-    Motor_Init(&Motor_6020_LB,GM6020,1,MOTOR_TYPE_GM6020,1.0f,1,1);
-    Motor_Set_Angle_Bias(&Motor_6020_LB,0.0f);
+    Motor_Init(&Motor_6020_LB,GM6020,-1,MOTOR_TYPE_GM6020,1.0f,1,1);
+    Motor_Set_Angle_Bias(&Motor_6020_LB,-299.838867f);
     PID_Init(&PID_3508_LB_SPD, 35.0f, 0.08f, 0.0f, 4000.0f, 800.0f);
     PID_Init(&PID_6020_LB_POS, 2.0f, 0.0f, 0.0f, 60.0f, 0.0f);
     PID_Init(&PID_6020_LB_SPD, 55.0f, 0.12f, 0.0f, 4000.0f, 800.0f);
@@ -137,9 +137,9 @@ int main(void) {
     Bridge_Bind(&BridgeData,CAN2_BRIDGE,0x206,&Motor_6020_LB);
 
     // RB
-    Motor_Init(&Motor_3508_RB,C6X0,1,MOTOR_TYPE_M3508,15.76f,0,1);
-    Motor_Init(&Motor_6020_RB,GM6020,1,MOTOR_TYPE_GM6020,1.0f,1,1);
-    Motor_Set_Angle_Bias(&Motor_6020_RB,0.0f);
+    Motor_Init(&Motor_3508_RB,C6X0,-1,MOTOR_TYPE_M3508,15.76f,0,1);
+    Motor_Init(&Motor_6020_RB,GM6020,-1,MOTOR_TYPE_GM6020,1.0f,1,1);
+    Motor_Set_Angle_Bias(&Motor_6020_RB,-331.391602f);
     PID_Init(&PID_3508_RB_SPD, 35.0f, 0.08f, 0.0f, 4000.0f, 800.0f);
     PID_Init(&PID_6020_RB_POS, 2.0f, 0.0f, 0.0f, 60.0f, 0.0f);
     PID_Init(&PID_6020_RB_SPD, 55.0f, 0.12f, 0.0f, 4000.0f, 800.0f);
@@ -147,9 +147,9 @@ int main(void) {
     Bridge_Bind(&BridgeData,CAN2_BRIDGE,0x207,&Motor_6020_RB);
 
     // RF
-    Motor_Init(&Motor_3508_RF,C6X0,1,MOTOR_TYPE_M3508,15.76f,0,1);
-    Motor_Init(&Motor_6020_RF,GM6020,1,MOTOR_TYPE_GM6020,1.0f,1,1);
-    Motor_Set_Angle_Bias(&Motor_6020_RF,0.0f);
+    Motor_Init(&Motor_3508_RF,C6X0,-1,MOTOR_TYPE_M3508,15.76f,0,1);
+    Motor_Init(&Motor_6020_RF,GM6020,-1,MOTOR_TYPE_GM6020,1.0f,1,1);
+    Motor_Set_Angle_Bias(&Motor_6020_RF,-303.134766f);
     PID_Init(&PID_3508_RF_SPD, 35.0f, 0.08f, 0.0f, 4000, 800);
     PID_Init(&PID_6020_RF_POS, 2.0f, 0.0f, 0.0f, 60.0f, 0.0f);
     PID_Init(&PID_6020_RF_SPD, 55.0f, 0.12f, 0.0f, 4000.0f, 800.0f);

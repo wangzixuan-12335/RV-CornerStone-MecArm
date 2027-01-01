@@ -20,12 +20,16 @@ void Task_Chassis(void *Parameters){
             float feedback_angle             = ChassisData.SteerWheel[i]->angle;
             float target_spd                 = PID_Calculate(ChassisData.SteeerWheel_PID_POS[i], target_angle, feedback_angle);
             float feedback_spd               = ChassisData.SteerWheel[i]->speed;
-            ChassisData.SteerWheel[i]->input = (int16_t) PID_Calculate(ChassisData.SteeerWheel_PID_SPD[i], target_spd, feedback_spd);
+            ChassisData.SteerWheel[i]->input = (int16_t)(PID_Calculate(ChassisData.SteeerWheel_PID_SPD[i], target_spd, feedback_spd)* ChassisData.SteerWheel[i]->direction);
+            
+
             // 3508电机
             target_spd                        = ChassisData.rotorSpeed[i];
             feedback_spd                      = ChassisData.MotionWheel[i]->speed;
-            ChassisData.MotionWheel[i]->input = PID_Calculate(ChassisData.MotionWheel_PID_SPD[i], target_spd, feedback_spd);
+            ChassisData.MotionWheel[i]->input = (int16_t)(PID_Calculate(ChassisData.MotionWheel_PID_SPD[i], target_spd, feedback_spd)* ChassisData.MotionWheel[i]->direction);
         }
+        vf_debug.data[0] = ChassisData.steerAngle[0];
+        vf_debug.data[1] = ChassisData.SteerWheel[0]->angle;
         
         vTaskDelayUntil(&xLastWakeTime, xFrequency);
     }
@@ -302,8 +306,8 @@ void Task_MecArm(void *Parameters) {
         }
 
         //=====================================Vofa debug发送=============================================
-        vf_debug.data[0] = MecArm.joint_target_angle[1];
-        vf_debug.data[1] = MecArm.joints[1]->Get_Angle(MecArm.joints[1]);
+        // vf_debug.data[0] = MecArm.joint_target_angle[1];
+        // vf_debug.data[1] = MecArm.joints[1]->Get_Angle(MecArm.joints[1]);
         // vf_debug.data[2] = MecArm.joint_target_angle[2];
         // vf_debug.data[3] = MecArm.joints[2]->Get_Angle(MecArm.joints[2]);
         

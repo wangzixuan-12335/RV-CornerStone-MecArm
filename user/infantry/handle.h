@@ -104,11 +104,11 @@ __HANDLE_EXT VofaData_type  *VofaData;
 
 // 底盘
 // 底盘最大速度限幅(m/s rad/s)
-#define MAX_X_SPEED         2.0f        // 最大X速度(m/s)
-#define MAX_Y_SPEED         2.0f        // 最大Y速度(m/s)
+#define MAX_X_SPEED         1.0f        // 最大X速度(m/s)
+#define MAX_Y_SPEED         1.0f        // 最大Y速度(m/s)
 #define MAX_w_SPEED         12.56f     // 最大角速度(rad/s)
-#define CHASSIS_W           0.60f       // 轮距(m)
-#define CHASSIS_L           0.60f       // 轴距(m)
+#define CHASSIS_W           0.4657f       // 轮距(m)
+#define CHASSIS_L           0.4657f       // 轴距(m)
 #define WHEEL_RADIUS        0.05f       // 轮子半径(m)
 // 底盘结构体
 __HANDLE_EXT ChassisData_Type ChassisData;
